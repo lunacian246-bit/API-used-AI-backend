@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "timestamp": "2026-12-13T14:49:07.577265Z",
+      "administrator_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
+      "action": "user_create",
+      "target_lookup_hash": "b51a4926b4135578a222c9f03adc1b6f283e79cced566916862e9ed83a9311dd",
+      "target_user_id": "ordinary",
+      "result": "success",
+      "detail": ""
+    },
+    {
+      "timestamp": "2026-12-13T14:49:07.915265Z",
+      "administrator_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
+      "action": "user_create",
+      "target_lookup_hash": "651cb02cff28773bda9a98d9957e3df1ba9ab4b5a3bda5cbfdba1eb0a01a54c2",
+      "target_user_id": "managed",
+      "result": "success",
+      "detail": ""
+    },
+    {
+      "timestamp": "2026-12-13T14:49:07.926265Z",
+      "administrator_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
+      "action": "user_role_change",
+      "target_lookup_hash": "651cb02cff28773bda9a98d9957e3df1ba9ab4b5a3bda5cbfdba1eb0a01a54c2",
+      "target_user_id": "managed",
+      "result": "success",
+      "detail": ""
+    },
+    {
+      "timestamp": "2026-12-13T14:49:07.936270Z",
+      "administrator_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
+      "action": "user_deactivate",
+      "target_lookup_hash": "651cb02cff28773bda9a98d9957e3df1ba9ab4b5a3bda5cbfdba1eb0a01a54c2",
+      "target_user_id": "managed",
+      "result": "success",
+      "detail": ""
+    },
+    {
+      "timestamp": "2026-12-13T14:49:07.947266Z",
+      "administrator_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
+      "action": "user_delete",
+      "target_lookup_hash": "651cb02cff28773bda9a98d9957e3df1ba9ab4b5a3bda5cbfdba1eb0a01a54c2",
+      "target_user_id": "managed",
+      "result": "success",
+      "detail": ""
+    },
+    {
+      "timestamp": "2026-12-13T14:49:08.924268Z",
+      "administrator_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
+      "action": "user_create",
+      "target_lookup_hash": "32f5b61938852e0b36bb71eef4b7e1a6198e9c0b11a389de51f97c5deed52728",
+      "target_user_id": "Alice-1",
+      "result": "success",
+      "detail": ""
+    },
+    {
+      "timestamp": "2026-12-13T14:49:09.176179Z",
+      "administrator_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
+      "action": "user_create",
+      "target_lookup_hash": null,
+      "target_user_id": null,
+      "result": "failure",
+      "detail": "duplicate user"
+    },
+    {
+      "timestamp": "2026-12-13T14:49:09.418978Z",
+      "administrator_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
+      "action": "user_create",
+      "target_lookup_hash": null,
+      "target_user_id": null,
+      "result": "failure",
+      "detail": "duplicate user"
+    }
+  ]
+}

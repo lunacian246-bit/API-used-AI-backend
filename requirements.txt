@@ -1,0 +1,8 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic-settings==2.9.1
+argon2-cffi==25.1.0
+cryptography==51.0.1
+filelock==4.5.3
+PyJWT==2.15.1
+openai==2.54.0
