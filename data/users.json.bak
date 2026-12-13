@@ -3,137 +3,21 @@
   "initial_admin_created": true,
   "users": [
     {
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "encrypted_user_id": "wi1mQhFhnweJtTnvU6j1jLX72URkiA6-minelx6SXXU=",
-      "password_hash": "$argon2id$v=19$m=65536,t=3,p=2$TGcEjoPMJyl4BFItyeX/gA$vNJtDedvC7sfaKxh01Nq+5jgDTfoeCEVjPPTEgZqm2o",
+      "user_id_lookup_hash": "8d5891da796b340d8018d1d020445b9e23826cbb991ff7a67ffc47863b62d9e4",
+      "encrypted_user_id": "tPuCoZ2Gmt19t8aaIPOaxC_Cep8fwX8aanq8ljhXwrE=",
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=2$FRCNzaSzU3CzlTdh7Bhrfg$nRePYt6nYkvpjhcwNmbB5Dq/JKVvdRyFv0aqKKLzlaQ",
       "role": "admin",
       "is_active": true,
-      "created_at": "2026-12-13T14:49:07.413266Z",
-      "updated_at": "2026-12-13T14:49:07.413266Z"
-    },
-    {
-      "user_id_lookup_hash": "b51a4926b4135578a222c9f03adc1b6f283e79cced566916862e9ed83a9311dd",
-      "encrypted_user_id": "jz6QFNrEVVj7nwnSzLzCk_vak7g5m1MeuxcmgyMw_1kX-aIK",
-      "password_hash": "$argon2id$v=19$m=65536,t=3,p=2$zl9qxPm+vSItYtSE5MB3HA$PSIH94LBq4AvrgtVlCaoeDYKunREkrAsZjz7ylO66wM",
-      "role": "user",
-      "is_active": true,
-      "created_at": "2026-12-13T14:49:07.573270Z",
-      "updated_at": "2026-12-13T14:49:07.573270Z"
-    },
-    {
-      "user_id_lookup_hash": "32f5b61938852e0b36bb71eef4b7e1a6198e9c0b11a389de51f97c5deed52728",
-      "encrypted_user_id": "KpHQ-7GCBnWTL4WdCPd9a0QcVqtMLzuqiGmO75tCoj9YSQQ=",
-      "password_hash": "$argon2id$v=19$m=65536,t=3,p=2$g6qaHu8HHuUM7grAinUbaw$sh+/ahO49JYiSHKKFf1klIfWpQHbfAhRXS3newRznIc",
-      "role": "user",
-      "is_active": true,
-      "created_at": "2026-12-13T14:49:08.920266Z",
-      "updated_at": "2026-12-13T14:49:08.920266Z"
+      "created_at": "2026-12-13T16:11:24.667604Z",
+      "updated_at": "2026-12-13T16:11:24.667604Z"
     }
   ],
   "sessions": [
     {
-      "session_id": "8ba6b5279c814546aaf3e4b05e5c8704",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "e484153a6959633d6e4156a8aeda586178c520efb7587c7f8755299464a21e4a",
-      "expires_at": "2026-12-20T14:49:07.495264Z",
-      "revoked": false
-    },
-    {
-      "session_id": "607bab1908174db498a0549cd44a1390",
-      "user_id_lookup_hash": "b51a4926b4135578a222c9f03adc1b6f283e79cced566916862e9ed83a9311dd",
-      "refresh_jti_hash": "7845910a7ffdc402ccc279242d8b557c14b7ccb22b3bded5be92b90bd5ba4b9f",
-      "expires_at": "2026-12-20T14:49:07.651267Z",
-      "revoked": false
-    },
-    {
-      "session_id": "af1a31a752db40b385c0167dd541834b",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "fc850a18f983d8d33d04698deb459bc4e1a3e17ea841c75b0b64b83b99565a9f",
-      "expires_at": "2026-12-20T14:49:07.829273Z",
-      "revoked": false
-    },
-    {
-      "session_id": "a10eb4e87bdc490fa444b7ca03975a53",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "d54a3e44eef296d037e39592c3a241587d175ac15d7e09cc68595bbcfcd16fb3",
-      "expires_at": "2026-12-20T14:49:08.122277Z",
-      "revoked": false
-    },
-    {
-      "session_id": "f4b82f6e6a2845a1aed9c20bab7d73ea",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "3a72367165748ba364b785460334e1b54fe78e91e192033c60634b9cc91ce622",
-      "expires_at": "2026-12-20T14:49:08.301272Z",
-      "revoked": false
-    },
-    {
-      "session_id": "235029d7aed64e9688417f640fbb09fa",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "4ec2e3886cdc0e138b8faed3ff488ee022f65c93aa2546502ed1b25bd0dd1295",
-      "expires_at": "2026-12-20T14:49:08.833269Z",
-      "revoked": false
-    },
-    {
-      "session_id": "1cc6dc9cf83c472da5383efc0d58256d",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "875afc5811cf7b1a505d63d9695c2caa17c4a336991e3e707307d4ff372f0810",
-      "expires_at": "2026-12-20T14:49:09.096266Z",
-      "revoked": false
-    },
-    {
-      "session_id": "d6d581b5f03d4015a6b96d5ad3595f12",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "0c2f8f2ac642284be28f936aa7696661f567cc8bbbb5603a01c3e367fc212dd2",
-      "expires_at": "2026-12-20T14:49:09.340988Z",
-      "revoked": false
-    },
-    {
-      "session_id": "ef32eeda87764524bf008b915064bed2",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "dcac60a48d2ed48432bf59eeae1e46dfe1f3bbc482e397c77edcd77c849b8cf9",
-      "expires_at": "2026-12-20T14:49:09.762991Z",
-      "revoked": false
-    },
-    {
-      "session_id": "49eb82a1f6be4a71a5abcdbf48484453",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "0873396326e1c77731cef3dbdd581bbf9ef1c6c725572481283f42efb2dc063e",
-      "expires_at": "2026-12-20T14:49:09.922303Z",
-      "revoked": false
-    },
-    {
-      "session_id": "4f71fd72364c4a5c8ce5e7e804b35e3f",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "077502a904b5633d18e555a503b0532f0a932931b2d95b802e9bf56ed543f014",
-      "expires_at": "2026-12-20T14:49:10.154294Z",
-      "revoked": false
-    },
-    {
-      "session_id": "9cf06ea11cf947d2b2dc5bfd8635f621",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "519fb241b5c7fd4a4daf7873272fe7fec4d49b51f5228fdff81887569b65a52a",
-      "expires_at": "2026-12-20T14:49:10.358627Z",
-      "revoked": false
-    },
-    {
-      "session_id": "42e32f6a7d1542a5a94b35372af27873",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "598cfbe52c103b79fe99b5d1de83b41466651b177fcad1100283a8ea4b76bbb2",
-      "expires_at": "2026-12-20T14:49:10.613622Z",
-      "revoked": false
-    },
-    {
-      "session_id": "090f77171f81457cb71768b7fee24425",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "b88d854d6e3a41625c7f72981daf2208e484490c02b7f47e99f445536378e279",
-      "expires_at": "2026-12-20T14:49:10.794626Z",
-      "revoked": false
-    },
-    {
-      "session_id": "f6977f43e64646699b52c2107d6d130f",
-      "user_id_lookup_hash": "1503accfd2d96d380489276adb991e0d1b73a4f681c520e6b8164514a17ec21e",
-      "refresh_jti_hash": "f121cb207ef63e8e8b29a22b957ea54163b9a37cd8bb5a746cbd4164c6ce1c34",
-      "expires_at": "2026-12-20T14:49:10.967625Z",
+      "session_id": "aaf1fda4a64c41d6ac10eea6a63a9f1b",
+      "user_id_lookup_hash": "8d5891da796b340d8018d1d020445b9e23826cbb991ff7a67ffc47863b62d9e4",
+      "refresh_jti_hash": "e684307ef127d11a1a2091dd3d4465bf8575bc384b0bbf9e01bd48284e1f494b",
+      "expires_at": "2026-12-20T16:11:35.982130Z",
       "revoked": false
     }
   ]
