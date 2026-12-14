@@ -72,3 +72,17 @@ class UserStoreState(BaseModel):
         if any(session.user_id_lookup_hash not in known_users for session in self.sessions):
             raise ValueError("session references an unknown user")
         return self
+
+
+class SessionStoreState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: Literal[1] = 1
+    sessions: list[StoredSession] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_unique_sessions(self) -> "SessionStoreState":
+        session_ids = [session.session_id for session in self.sessions]
+        if len(session_ids) != len(set(session_ids)):
+            raise ValueError("duplicate session IDs")
+        return self

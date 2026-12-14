@@ -9,10 +9,16 @@ from pathlib import Path
 from typing import Iterator, Literal
 
 from filelock import FileLock, Timeout
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.crypto import UserIdCrypto, UserIdCryptoError
-from app.models import StoredSession, StoredUser, UserRole, UserStoreState
+from app.models import (
+    SessionStoreState,
+    StoredSession,
+    StoredUser,
+    UserRole,
+    UserStoreState,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +57,8 @@ class JsonUserStore:
         self.data_dir = data_dir
         self.path = data_dir / "users.json"
         self.backup_path = data_dir / "users.json.bak"
+        self.sessions_path = data_dir / "sessions.json"
+        self.sessions_backup_path = data_dir / "sessions.json.bak"
         self._lock = FileLock(str(data_dir / "users.json.lock"), timeout=lock_timeout_seconds)
         self._crypto = crypto
 
@@ -71,10 +79,22 @@ class JsonUserStore:
         with self._locked():
             state = self._read_unlocked()
             self._validate_encrypted_user_ids(state)
-            if not self.path.exists():
-                self._write_unlocked(state)
-            elif any(user.role is UserRole.ADMIN for user in state.users) and not state.initial_admin_created:
+            session_state = self._read_sessions_unlocked()
+            existing_session_ids = {session.session_id for session in session_state.sessions}
+            legacy_sessions = [
+                session for session in state.sessions
+                if session.session_id not in existing_session_ids
+            ]
+            if legacy_sessions:
+                session_state.sessions.extend(legacy_sessions)
+                self._write_sessions_unlocked(session_state)
+            if not self.sessions_path.exists():
+                self._write_sessions_unlocked(session_state)
+            has_admin = any(user.role is UserRole.ADMIN for user in state.users)
+            admin_flag_changed = has_admin and not state.initial_admin_created
+            if admin_flag_changed:
                 state.initial_admin_created = True
+            if not self.path.exists() or state.sessions or admin_flag_changed:
                 self._write_unlocked(state)
 
     def _read_unlocked(self) -> UserStoreState:
@@ -104,16 +124,32 @@ class JsonUserStore:
                 )
 
     def _write_unlocked(self, state: UserStoreState) -> None:
-        payload = json.dumps(state.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
+        self._write_json_unlocked(self.path, self.backup_path, state)
+
+    def _write_sessions_unlocked(self, state: SessionStoreState) -> None:
+        self._write_json_unlocked(self.sessions_path, self.sessions_backup_path, state)
+
+    def _write_json_unlocked(
+        self,
+        path: Path,
+        backup_path: Path,
+        state: BaseModel,
+    ) -> None:
+        exclude = {"sessions"} if isinstance(state, UserStoreState) else None
+        payload = json.dumps(
+            state.model_dump(mode="json", exclude=exclude),
+            ensure_ascii=False,
+            indent=2,
+        ) + "\n"
         primary_temp: Path | None = None
         backup_temp: Path | None = None
         try:
-            primary_temp = self._write_temp(payload.encode("utf-8"), ".users-")
-            if self.path.exists():
-                backup_temp = self._copy_temp(self.path, ".users-backup-")
-                os.replace(backup_temp, self.backup_path)
+            primary_temp = self._write_temp(payload.encode("utf-8"), f".{path.stem}-")
+            if path.exists():
+                backup_temp = self._copy_temp(path, f".{path.stem}-backup-")
+                os.replace(backup_temp, backup_path)
                 backup_temp = None
-            os.replace(primary_temp, self.path)
+            os.replace(primary_temp, path)
             primary_temp = None
             self._fsync_directory()
         except OSError:
@@ -121,6 +157,17 @@ class JsonUserStore:
         finally:
             self._remove_temp(primary_temp)
             self._remove_temp(backup_temp)
+
+    def _read_sessions_unlocked(self) -> SessionStoreState:
+        if not self.sessions_path.exists():
+            return SessionStoreState()
+        try:
+            payload = json.loads(self.sessions_path.read_text(encoding="utf-8"))
+            return SessionStoreState.model_validate(payload)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValidationError):
+            raise StorageCorruptionError(
+                "The session store is unreadable or has an invalid schema."
+            ) from None
 
     def _write_temp(self, content: bytes, prefix: str) -> Path:
         descriptor, name = tempfile.mkstemp(prefix=prefix, suffix=".tmp", dir=self.data_dir)
@@ -276,9 +323,11 @@ class JsonUserStore:
             user.is_active = is_active
             user.updated_at = datetime.now(timezone.utc)
             if not is_active:
-                for session in state.sessions:
+                session_state = self._read_sessions_unlocked()
+                for session in session_state.sessions:
                     if session.user_id_lookup_hash == lookup_hash:
                         session.revoked = True
+                self._write_sessions_unlocked(session_state)
             self._write_unlocked(state)
             return user.model_copy(deep=True)
 
@@ -304,16 +353,19 @@ class JsonUserStore:
             ):
                 raise LastActiveAdminError("The last active admin role cannot be removed.")
 
-            if is_active is False:
+            if is_active is False or password_hash is not None:
                 if (
-                    user.role is UserRole.ADMIN
+                    is_active is False
+                    and user.role is UserRole.ADMIN
                     and user.is_active
                     and sum(item.role is UserRole.ADMIN and item.is_active for item in state.users) <= 1
                 ):
                     raise LastActiveAdminError("The last active admin cannot be disabled.")
-                for session in state.sessions:
+                session_state = self._read_sessions_unlocked()
+                for session in session_state.sessions:
                     if session.user_id_lookup_hash == lookup_hash:
                         session.revoked = True
+                self._write_sessions_unlocked(session_state)
 
             if role is not None:
                 user.role = role
@@ -321,9 +373,6 @@ class JsonUserStore:
                 user.is_active = is_active
             if password_hash is not None:
                 user.password_hash = password_hash
-                for session in state.sessions:
-                    if session.user_id_lookup_hash == lookup_hash:
-                        session.revoked = True
             user.updated_at = datetime.now(timezone.utc)
             self._write_unlocked(state)
             return user.model_copy(deep=True)
@@ -342,11 +391,13 @@ class JsonUserStore:
             ):
                 raise LastActiveAdminError("The last active admin cannot be deleted.")
             state.users.remove(user)
-            state.sessions = [
+            session_state = self._read_sessions_unlocked()
+            session_state.sessions = [
                 session
-                for session in state.sessions
+                for session in session_state.sessions
                 if session.user_id_lookup_hash != lookup_hash
             ]
+            self._write_sessions_unlocked(session_state)
             self._write_unlocked(state)
 
     def create_session(
@@ -356,8 +407,8 @@ class JsonUserStore:
         session: StoredSession,
     ) -> StoredUser | None:
         with self._locked():
-            state = self._read_unlocked()
-            user = self._find_user(state, user_id_lookup_hash)
+            user_state = self._read_unlocked()
+            user = self._find_user(user_state, user_id_lookup_hash)
             if (
                 user is None
                 or not user.is_active
@@ -365,12 +416,13 @@ class JsonUserStore:
             ):
                 return None
             now = datetime.now(timezone.utc)
-            state.sessions = [
-                item for item in state.sessions
+            session_state = self._read_sessions_unlocked()
+            session_state.sessions = [
+                item for item in session_state.sessions
                 if not item.revoked and item.expires_at > now
             ]
-            state.sessions.append(session)
-            self._write_unlocked(state)
+            session_state.sessions.append(session)
+            self._write_sessions_unlocked(session_state)
             return user.model_copy(deep=True)
 
     def get_user_for_session(
@@ -379,18 +431,19 @@ class JsonUserStore:
         user_id_lookup_hash: str,
     ) -> StoredUser | None:
         with self._locked():
-            state = self._read_unlocked()
+            user_state = self._read_unlocked()
+            session_state = self._read_sessions_unlocked()
             now = datetime.now(timezone.utc)
             session = next(
                 (
                     item
-                    for item in state.sessions
+                    for item in session_state.sessions
                     if item.session_id == session_id
                     and UserIdCrypto.matches(item.user_id_lookup_hash, user_id_lookup_hash)
                 ),
                 None,
             )
-            user = self._find_user(state, user_id_lookup_hash)
+            user = self._find_user(user_state, user_id_lookup_hash)
             if (
                 session is None
                 or session.revoked
@@ -410,17 +463,18 @@ class JsonUserStore:
         expires_at: datetime,
     ) -> StoredUser | None:
         with self._locked():
-            state = self._read_unlocked()
+            user_state = self._read_unlocked()
+            session_state = self._read_sessions_unlocked()
             session = next(
                 (
                     item
-                    for item in state.sessions
+                    for item in session_state.sessions
                     if item.session_id == session_id
                     and UserIdCrypto.matches(item.user_id_lookup_hash, user_id_lookup_hash)
                 ),
                 None,
             )
-            user = self._find_user(state, user_id_lookup_hash)
+            user = self._find_user(user_state, user_id_lookup_hash)
             if (
                 session is None
                 or session.revoked
@@ -432,16 +486,16 @@ class JsonUserStore:
                 return None
             session.refresh_jti_hash = new_refresh_jti_hash
             session.expires_at = expires_at
-            self._write_unlocked(state)
+            self._write_sessions_unlocked(session_state)
             return user.model_copy(deep=True)
 
     def revoke_session(self, session_id: str, user_id_lookup_hash: str) -> bool:
         with self._locked():
-            state = self._read_unlocked()
+            session_state = self._read_sessions_unlocked()
             session = next(
                 (
                     item
-                    for item in state.sessions
+                    for item in session_state.sessions
                     if item.session_id == session_id
                     and UserIdCrypto.matches(item.user_id_lookup_hash, user_id_lookup_hash)
                 ),
@@ -450,7 +504,7 @@ class JsonUserStore:
             if session is None or session.revoked:
                 return False
             session.revoked = True
-            self._write_unlocked(state)
+            self._write_sessions_unlocked(session_state)
             return True
 
     def decrypt_user_id(self, user: StoredUser) -> str:

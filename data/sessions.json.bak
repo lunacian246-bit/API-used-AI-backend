@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "sessions": [
+    {
+      "session_id": "aaf1fda4a64c41d6ac10eea6a63a9f1b",
+      "user_id_lookup_hash": "8d5891da796b340d8018d1d020445b9e23826cbb991ff7a67ffc47863b62d9e4",
+      "refresh_jti_hash": "e684307ef127d11a1a2091dd3d4465bf8575bc384b0bbf9e01bd48284e1f494b",
+      "expires_at": "2026-12-20T16:11:35.982130Z",
+      "revoked": false
+    },
+    {
+      "session_id": "0194ba36461f48cbb723c0357d8e8133",
+      "user_id_lookup_hash": "8d5891da796b340d8018d1d020445b9e23826cbb991ff7a67ffc47863b62d9e4",
+      "refresh_jti_hash": "73c69491cbc56dc7df7439bb748bfbc627fe637a4d167e6d8c81579811f4209b",
+      "expires_at": "2026-12-20T16:19:59.043470Z",
+      "revoked": false
+    },
+    {
+      "session_id": "09c2386f01744c02bc567a53de4abbae",
+      "user_id_lookup_hash": "8d5891da796b340d8018d1d020445b9e23826cbb991ff7a67ffc47863b62d9e4",
+      "refresh_jti_hash": "983f91a68cacd358d1bab1d327a61924802abd03c8bbef289383bf54eb14071e",
+      "expires_at": "2026-12-21T14:04:24.988480Z",
+      "revoked": true
+    }
+  ]
+}
