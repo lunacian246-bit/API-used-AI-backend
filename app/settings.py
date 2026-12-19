@@ -25,11 +25,10 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 7
     storage_lock_timeout_seconds: float = 10
-    openai_api_key: SecretStr | None = None
-    openai_base_url: str | None = None
-    openai_timeout_seconds: float = 60
-    openai_context_messages: int = 20
-    openai_default_model: str = "gpt-4o-mini"
+    gemini_api_key: SecretStr | None = None
+    gemini_timeout_seconds: float = 60
+    gemini_context_messages: int = 20
+    gemini_default_model: str = "gemini-helium"
     initial_admin_user_id: str | None = None
     initial_admin_password: SecretStr | None = None
 
@@ -56,9 +55,9 @@ class Settings(BaseSettings):
             raise ValueError("must be exactly 64 hexadecimal characters (32 bytes)")
         return SecretStr(secret)
 
-    @field_validator("openai_api_key", mode="before")
+    @field_validator("gemini_api_key", mode="before")
     @classmethod
-    def empty_openai_key_is_unset(cls, value: object) -> object:
+    def empty_gemini_key_is_unset(cls, value: object) -> object:
         if value is None or value == "":
             return None
         if isinstance(value, SecretStr):
@@ -66,13 +65,6 @@ class Settings(BaseSettings):
         else:
             secret = str(value)
         return SecretStr(secret) if secret else None
-
-    @field_validator("openai_base_url", mode="before")
-    @classmethod
-    def empty_openai_base_url_is_unset(cls, value: object) -> object:
-        if value is None or value == "":
-            return None
-        return str(value)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -123,14 +115,14 @@ class Settings(BaseSettings):
             raise ValueError("must be greater than 0 and no more than 120")
         return value
 
-    @field_validator("openai_timeout_seconds")
+    @field_validator("gemini_timeout_seconds")
     @classmethod
-    def validate_openai_timeout(cls, value: float) -> float:
+    def validate_gemini_timeout(cls, value: float) -> float:
         if not 1 <= value <= 300:
             raise ValueError("must be between 1 and 300 seconds")
         return value
 
-    @field_validator("openai_context_messages")
+    @field_validator("gemini_context_messages")
     @classmethod
     def validate_context_messages(cls, value: int) -> int:
         if not 2 <= value <= 100:

@@ -30,7 +30,7 @@ from app.schemas import (
 from app.settings import Settings
 from app.generation import GenerationManager
 from app.model_config import AVAILABLE_MODELS, AVAILABLE_MODEL_IDS, validate_model_id
-from app.providers import AIProvider, OpenAIProvider, ProviderError
+from app.providers import AIProvider, GeminiProvider, ProviderError
 from app.admin_storage import JsonAdminStore, AuditRecord
 from app.storage import (
     DuplicateUserError,
@@ -98,15 +98,19 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
         application.state.admin_store = admin_store
         if provider is not None:
             application.state.provider = provider
-        elif app_settings.openai_api_key is not None:
-            application.state.provider = OpenAIProvider(
-                app_settings.openai_api_key.get_secret_value(),
-                app_settings.openai_timeout_seconds,
-                app_settings.openai_base_url,
+        elif app_settings.gemini_api_key is not None:
+            application.state.provider = GeminiProvider(
+                app_settings.gemini_api_key.get_secret_value(),
+                app_settings.gemini_timeout_seconds,
             )
         else:
             application.state.provider = None
-        yield
+        try:
+            yield
+        finally:
+            active_provider = application.state.provider
+            if active_provider is not None:
+                await active_provider.aclose()
 
     app = FastAPI(title="Personal AI Chat API", version="0.6.0", lifespan=lifespan)
     app.add_middleware(
@@ -232,7 +236,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
         identity: Annotated[tuple[StoredUser, str], Depends(get_current_user)],
     ) -> StreamingResponse:
         try:
-            model = validate_model_id(payload.model, app_settings.openai_default_model)
+            model = validate_model_id(payload.model, app_settings.gemini_default_model)
         except ValueError as exc:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -243,7 +247,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
         if provider is None:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="OpenAI integration is not configured.",
+                detail="Gemini integration is not configured.",
             )
 
         generations: GenerationManager = request.app.state.generations
@@ -263,7 +267,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
 
         context_messages = [
             {"role": message.role, "content": message.content}
-            for message in payload.messages[-app_settings.openai_context_messages:]
+            for message in payload.messages[-app_settings.gemini_context_messages:]
         ]
         if not any(message["role"] == "system" for message in context_messages):
             context_messages = [

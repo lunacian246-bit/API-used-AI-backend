@@ -5,4 +5,5 @@ argon2-cffi==25.1.0
 cryptography==51.0.1
 filelock==4.5.3
 PyJWT==2.15.1
-openai==2.54.0
+httpx2==2.18.1
+google-genai==3.12.0

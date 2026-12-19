@@ -102,7 +102,7 @@ def test_last_admin_cannot_be_demoted_or_deleted(client):
 def test_usage_aggregation_and_cost(client):
     admin = login(client)
     admin_store: JsonAdminStore = client.app.state.admin_store
-    admin_store.record_usage_started("generation-1001", "1" * 64, "gpt-4o-mini")
+    admin_store.record_usage_started("generation-1001", "1" * 64, "gemini-helium")
     admin_store.update_usage("generation-1001", "completed", input_tokens=1_000_000, output_tokens=500_000)
 
     headers = {"Authorization": f"Bearer {admin['access_token']}"}
@@ -111,11 +111,11 @@ def test_usage_aggregation_and_cost(client):
     assert summary.json()["requests"] == 1
     assert summary.json()["input_tokens"] == 1_000_000
     assert summary.json()["output_tokens"] == 500_000
-    assert summary.json()["estimated_cost_usd"] == 0.45
+    assert summary.json()["estimated_cost_usd"] == 5.25
 
     by_model = client.get("/api/admin/usage/by-model", headers=headers)
     assert by_model.status_code == 200
-    assert by_model.json()[0]["model"] == "gpt-4o-mini"
+    assert by_model.json()[0]["model"] == "gemini-helium"
 
     daily = client.get("/api/admin/usage/daily", headers=headers)
     assert daily.status_code == 200
@@ -125,7 +125,7 @@ def test_usage_aggregation_and_cost(client):
 def test_admin_store_json_files_are_valid_and_backed_up(settings):
     store = JsonAdminStore(settings.data_dir)
     store.initialize()
-    store.record_usage_started("generation-2001", "2" * 64, "gpt-4o")
+    store.record_usage_started("generation-2001", "2" * 64, "gemini-4-carbon")
     raw_usage = json.loads((settings.data_dir / "usage.json").read_text(encoding="utf-8"))
     assert raw_usage["schema_version"] == 1
     assert raw_usage["records"][0]["generation_id"] == "generation-2001"
